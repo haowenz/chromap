@@ -4,6 +4,7 @@
 #include <string>
 
 #include <stdio.h>
+#include <inttypes.h>
 #include <stdint.h>
 #include <cmath>
 
@@ -25,10 +26,7 @@ enum SummaryMetadataField {
 };
 
 struct _barcodeSummaryMetadata {
-  int counts[SUMMARY_METADATA_FIELDS];
-  _barcodeSummaryMetadata() {
-    memset(counts, 0, sizeof(int) * SUMMARY_METADATA_FIELDS);
-  }
+  int64_t counts[SUMMARY_METADATA_FIELDS] = {};
 };
 
 
@@ -48,20 +46,20 @@ class SummaryMetadata {
     return (1.0/(1.0 + std::exp(-frip)));
   }
 
-  inline void OutputCounts(const char *barcode, const int *counts, FILE *fp, std::vector<double> frip_est_coeffs, bool output_num_cache_slots_info)
+  inline void OutputCounts(const char *barcode, const int64_t *counts, FILE *fp, std::vector<double> frip_est_coeffs, bool output_num_cache_slots_info)
   {
     // define variables to store values
-    size_t num_total = counts[SUMMARY_METADATA_TOTAL];
-    size_t num_dup = counts[SUMMARY_METADATA_DUP]; 
+    int64_t num_total = counts[SUMMARY_METADATA_TOTAL];
+    int64_t num_dup = counts[SUMMARY_METADATA_DUP]; 
     
-    size_t num_mapped = counts[SUMMARY_METADATA_MAPPED];
-    size_t num_unmapped = num_total - num_mapped;
+    int64_t num_mapped = counts[SUMMARY_METADATA_MAPPED];
+    int64_t num_unmapped = num_total - num_mapped;
 
-    size_t num_lowmapq = counts[SUMMARY_METADATA_LOWMAPQ];
-    size_t num_cachehit = counts[SUMMARY_METADATA_CACHEHIT];
+    int64_t num_lowmapq = counts[SUMMARY_METADATA_LOWMAPQ];
+    int64_t num_cachehit = counts[SUMMARY_METADATA_CACHEHIT];
     double fric = (num_mapped != 0) ? (double) num_cachehit / (double) num_mapped : 0.0;
 
-    size_t num_cache_slots = counts[SUMMARY_METADATA_CARDINALITY];
+    int64_t num_cache_slots = counts[SUMMARY_METADATA_CARDINALITY];
 
     // compute the estimated frip
     double est_frip = (fric != 0.0) ? inverse_logit(frip_est_coeffs[0] + /* constant */
@@ -72,7 +70,7 @@ class SummaryMetadata {
 
     // print out data for current barcode
     if (!output_num_cache_slots_info) {
-      fprintf(fp, "%s,%ld,%ld,%ld,%ld,%ld,%.5lf,%.5lf\n", 
+      fprintf(fp, "%s,%" PRId64 ",%" PRId64 ",%" PRId64 ",%" PRId64 ",%" PRId64 ",%.5lf,%.5lf\n", 
               barcode,
               num_total,
               num_dup,
@@ -82,7 +80,7 @@ class SummaryMetadata {
               fric,
               est_frip);
     } else {
-      fprintf(fp, "%s,%ld,%ld,%ld,%ld,%ld,%.5lf,%.5lf,%ld\n", 
+      fprintf(fp, "%s,%" PRId64 ",%" PRId64 ",%" PRId64 ",%" PRId64 ",%" PRId64 ",%.5lf,%.5lf,%" PRId64 "\n", 
               barcode,
               num_total,
               num_dup,

@@ -25,6 +25,10 @@ $(exec): $(objs)
 $(objs_dir)/%.o: $(src_dir)/%.cc
 	$(CXX) $(CXXFLAGS) -c $< -o $@
 
-.PHONY: clean
+.PHONY: clean test-summary-counts
+
+test-summary-counts: | dir
+	$(CXX) -std=c++11 -Wall -Isrc test/summary_counts.cc -o $(objs_dir)/summary-counts-test
+	$(objs_dir)/summary-counts-test $(objs_dir)/summary-counts.csv
 clean:
 	-rm -rf $(exec) $(objs_dir)
