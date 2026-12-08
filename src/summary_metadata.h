@@ -25,9 +25,9 @@ enum SummaryMetadataField {
 };
 
 struct _barcodeSummaryMetadata {
-  int counts[SUMMARY_METADATA_FIELDS];
+  size_t counts[SUMMARY_METADATA_FIELDS];
   _barcodeSummaryMetadata() {
-    memset(counts, 0, sizeof(int) * SUMMARY_METADATA_FIELDS);
+    memset(counts, 0, sizeof(size_t) * SUMMARY_METADATA_FIELDS);
   }
 };
 
@@ -48,7 +48,7 @@ class SummaryMetadata {
     return (1.0/(1.0 + std::exp(-frip)));
   }
 
-  inline void OutputCounts(const char *barcode, const int *counts, FILE *fp, std::vector<double> frip_est_coeffs, bool output_num_cache_slots_info)
+  inline void OutputCounts(const char *barcode, const size_t *counts, FILE *fp, std::vector<double> frip_est_coeffs, bool output_num_cache_slots_info)
   {
     // define variables to store values
     size_t num_total = counts[SUMMARY_METADATA_TOTAL];
