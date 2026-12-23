@@ -34,7 +34,7 @@
 #include "temp_mapping.h"
 #include "utils.h"
 
-#define CHROMAP_VERSION "0.3.3-r524"
+#define CHROMAP_VERSION "0.3.3-r526"
 
 namespace chromap {
 
